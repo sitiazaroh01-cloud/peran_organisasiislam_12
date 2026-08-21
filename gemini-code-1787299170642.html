@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif PAI & Budi Pekerti Kelas XII</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #dc2626;
+            --primary-dark: #b91c1c;
+            --primary-light: #fef2f2;
+            --accent: #f59e0b;
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --glass-backdrop: blur(12px);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --primary: #ef4444;
+            --primary-dark: #dc2626;
+            --primary-light: rgba(239, 68, 68, 0.15);
+            --accent: #fbbf24;
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.75);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* --- APP LAYOUT --- */
+        #app-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        aside {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-brand i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .menu-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content Wrapper */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            height: var(--header-height);
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .breadcrumb {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .breadcrumb span {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theme-toggle, .logout-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover, .logout-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & UI Components */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .stats-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 24px;
+            border-radius: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: var(--border-color);
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 24px 32px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-backdrop);
+            border: 1px solid var(--border-color);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+        }
+
+        .toast.success { border-left: 5px solid #10b981; color: #10b981; }
+        .toast.error { border-left: 5px solid var(--primary); color: var(--primary); }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateY(10px); }
+        }
+
+        /* Scroll to Top */
+        #scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 45px;
+            height: 45px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 80;
+        }
+
+        #scroll-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Quiz & Game Common Styles */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .quiz-option.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .quiz-option.incorrect {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Responsive Mobile View */
+        @media (max-width: 992px) {
+            aside {
+                transform: translateX(-100%);
+            }
+            aside.mobile-open {
+                transform: translateX(0);
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- AUDIO ELEMENTS -->
+    <audio id="audio-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+    <audio id="audio-correct" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3" preload="auto"></audio>
+    <audio id="audio-wrong" src="https://assets.mixkit.co/active_storage/sfx/2701/2701-preview.mp3" preload="auto"></audio>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>Media PAI Kelas XII</h2>
+            <p>Peran Organisasi Islam di Indonesia Sebelum Kemerdekaan</p>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Nama Lengkap Siswa</label>
+                    <input type="text" id="input-nama" class="form-control" placeholder="Contoh: Ahmad Fauzi" required>
+                </div>
+                <div class="form-group">
+                    <label>Sekolah Asal</label>
+                    <input type="text" id="input-sekolah" class="form-control" placeholder="Contoh: SMAN 1 Lumajang" required>
+                </div>
+                <div class="form-group">
+                    <label>PIN Keamanan (Default: 123456)</label>
+                    <input type="password" id="input-pin" class="form-control" placeholder="Masukkan 6 digit PIN" required>
+                </div>
+                <button type="submit" class="btn-primary">Mulai Belajar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container">
+        <!-- SIDEBAR -->
+        <aside id="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-mosque"></i>
+                <h1>PAI Kelas XII<br><span style="font-size:0.75rem; font-weight:500; color:var(--text-muted);">Kurikulum Merdeka</span></h1>
+            </div>
+            <div class="sidebar-menu">
+                <a class="menu-item active" onclick="switchView('beranda')"><i class="fa-solid fa-house"></i> Beranda</a>
+                <a class="menu-item" onclick="switchView('petunjuk')"><i class="fa-solid fa-circle-info"></i> Petunjuk</a>
+                <a class="menu-item" onclick="switchView('materi')"><i class="fa-solid fa-book-open"></i> Materi Interaktif</a>
+                <a class="menu-item" onclick="switchView('game')"><i class="fa-solid fa-gamepad"></i> Game Edukasi</a>
+                <a class="menu-item" onclick="switchView('latihan')"><i class="fa-solid fa-pen-to-square"></i> Latihan Soal</a>
+                <a class="menu-item" onclick="switchView('evaluasi')"><i class="fa-solid fa-clipboard-check"></i> Evaluasi Akhir</a>
+                <a class="menu-item" onclick="switchView('ringkasan')"><i class="fa-solid fa-bookmark"></i> Ringkasan</a>
+                <a class="menu-item" onclick="switchView('referensi')"><i class="fa-solid fa-link"></i> Referensi</a>
+                <a class="menu-item" onclick="switchView('profil')"><i class="fa-solid fa-id-card"></i> Profil Penyusun</a>
+            </div>
+        </aside>
+
+        <!-- MAIN WRAPPER -->
+        <div class="main-wrapper">
+            <!-- HEADER -->
+            <header>
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                    <div class="breadcrumb">Menu / <span id="current-breadcrumb">Beranda</span></div>
+                </div>
+                <div class="header-right">
+                    <div class="user-badge"><i class="fa-solid fa-user-graduate" style="color:var(--primary)"></i> <span id="display-nama">Siswa</span></div>
+                    <button class="theme-toggle" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
+                    <button class="logout-btn" onclick="handleLogout()" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <div class="content-area">
+
+                <!-- 1. BERANDA -->
+                <section id="view-beranda" class="view-section active">
+                    <div class="card" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none;">
+                        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 12px;">Selamat Datang, <span id="welcome-name">Siswa</span>! 👋</h2>
+                        <p style="font-size: 1.05rem; opacity: 0.9; margin-bottom: 24px; max-width: 700px;">Media Pembelajaran Interaktif Pendidikan Agama Islam & Budi Pekerti Kelas XII Semester Ganjil. Mari pelajari sejarah perjuangan dan kontribusi gemilang organisasi Islam di Indonesia sebelum kemerdekaan.</p>
+                        <button class="btn-primary" style="width: auto; padding: 12px 28px; background: white; color: var(--primary);" onclick="switchView('materi')">Mulai Belajar Sekarang</button>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="stats-card">
+                            <div class="stats-icon"><i class="fa-solid fa-chart-line"></i></div>
+                            <div>
+                                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px;">Progress Belajar</h3>
+                                <p style="color: var(--text-muted); font-size: 0.9rem;" id="progress-text">0% Selesai</p>
+                                <div class="progress-container" style="width: 150px; margin: 8px 0 0 0;">
+                                    <div class="progress-bar" id="main-progress-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stats-card">
+                            <div class="stats-icon"><i class="fa-solid fa-award"></i></div>
+                            <div>
+                                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px;">Skor Evaluasi</h3>
+                                <p style="color: var(--text-muted); font-size: 0.9rem;" id="eval-score-display">Belum dikerjakan</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PETUNJUK -->
+                <section id="view-petunjuk" class="view-section">
+                    <div class="card">
+                        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+                            <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> Petunjuk Penggunaan Media
+                        </h2>
+                        <ul style="display: flex; flex-direction: column; gap: 16px; padding-left: 20px; color: var(--text-muted); line-height: 1.6;">
+                            <li><strong style="color: var(--text-main);">Navigasi Menu:</strong> Gunakan sidebar di sebelah kiri untuk berpindah dari satu menu ke menu lainnya (Materi, Game, Latihan, dll).</li>
+                            <li><strong style="color: var(--text-main);">Materi Interaktif:</strong> Baca dan pahami materi sejarah organisasi Islam secara mendalam. Terdapat tombol interaktif untuk menggali informasi spesifik.</li>
+                            <li><strong style="color: var(--text-main);">Game Edukasi:</strong> Selesaikan 5 level kuis interaktif berbasis waktu untuk menguji pemahaman cepat Anda dengan suasana menyenangkan.</li>
+                            <li><strong style="color: var(--text-main);">Latihan & Evaluasi:</strong> Kerjakan 10 soal latihan dan 10 soal evaluasi akhir. Skor akan dihitung otomatis disertai rekapitulasi hasil.</li>
+                            <li><strong style="color: var(--text-main);">Penyimpanan Otomatis:</strong> Progres belajar Anda tersimpan otomatis di perangkat menggunakan Local Storage.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- 3. MATERI INTERAKTIF -->
+                <section id="view-materi" class="view-section">
+                    <div class="card">
+                        <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 10px; color: var(--primary);">Peran Organisasi Islam di Indonesia Sebelum Kemerdekaan</h2>
+                        <p style="color: var(--text-muted); margin-bottom: 30px;">Materi PAI & Budi Pekerti Kelas XII Kurikulum Merdeka</p>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 24px; line-height: 1.8; color: var(--text-main);">
+                            <div style="background: var(--bg-color); padding: 24px; border-radius: 16px; border-left: 5px solid var(--primary);">
+                                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 10px;">A. Pengantar & Latar Belakang</h3>
+                                <p>Menjelang abad ke-20, strategi perjuangan bangsa Indonesia melawan penjajah mengalami transformasi besar. Perjuangan yang bersifat kedaerahan dan mengandalkan fisik beralih menjadi perjuangan terorganisir melalui kebangkitan nasional. Organisasi-organisasi Islam lahir tidak hanya sebagai wadah pembaharuan pemahaman keagamaan (tajdid), tetapi juga sebagai pelopor kebangkitan nasional, pergerakan kemerdekaan, serta pencerdasan kehidupan bangsa melalui pendidikan.</p>
+                            </div>
+
+                            <div style="background: var(--bg-color); padding: 24px; border-radius: 16px; border-left: 5px solid var(--accent);">
+                                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 10px;">B. Organisasi Islam Utama Sebelum Kemerdekaan</h3>
+                                <ul style="padding-left: 20px; display: flex; flex-direction: column; gap: 12px;">
+                                    <li><strong>Sarekat Islam (SI):</strong> Didirikan oleh H. Samanhudi di Solo pada tahun 1905 (awalnya Sarekat Dagang Islam). Berperan besar dalam membangkitkan kesadaran ekonomi kaum pribumi dan menyuarakan aspirasi politik anti-kolonialisme di Volksraad.</li>
+                                    <li><strong>Muhammadiyah:</strong> Didirikan oleh K.H. Ahmad Dahlan di Yogyakarta pada 18 November 1912. Berfokus pada pemurnian ajaran Islam, gerakan modernisasi pendidikan, pelayanan kesehatan (PKU), serta pemberdayaan sosial masyarakat melalui pendekatan amar ma'ruf nahi munkar.</li>
+                                    <li><strong>Nahdlatul Ulama (NU):</strong> Didirikan oleh K.H. Hasyim Asy'ari bersama para ulama tradisional di Surabaya pada 31 Januari 1926. Berperan menjaga paham Ahlussunnah wal Jama'ah, menanamkan jiwa nasionalisme keagamaan (seperti resolusi jihad), serta membina umat melalui jaringan pesantren.</li>
+                                    <li><strong>Sarekat Islam & Organisasi Lainnya:</strong> Persatuan Islam (PERSIS) di Bandung (1923) yang fokus pada kritik pemikiran Islam dan dakwah kritis, serta Jamiat Khair (1905) sebagai perintis lembaga pendidikan modern Arab-Indonesia.</li>
+                                </ul>
+                            </div>
+
+                            <div style="background: var(--bg-color); padding: 24px; border-radius: 16px; border-left: 5px solid #10b981;">
+                                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 10px;">C. Refleksi & Kontribusi Nyata bagi Kemerdekaan</h3>
+                                <p>Kontribusi organisasi Islam sangat nyata dalam merumuskan dasar negara, menyatukan elemen bangsa, serta melahirkan tokoh-tokoh nasional seperti H.O.S. Tjokroaminoto, K.H. Agus Salim, K.H. Hasyim Asy'ari, dan Mr. A.R. Baswedan. Nilai ukhuwah, nasionalisme, dan semangat cinta tanah air (hubbul wathan minal iman) terbukti menjadi motor penggerak utama tercapainya kemerdekaan Republik Indonesia.</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 30px; display: flex; justify-content: flex-end;">
+                            <button class="btn-primary" style="width: auto; padding: 12px 24px;" onclick="completeMateri()">Tandai Materi Selesai & Lanjut Game</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. GAME EDUKASI -->
+                <section id="view-game" class="view-section">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="font-size: 1.5rem; font-weight: 800;"><i class="fa-solid fa-gamepad" style="color: var(--primary);"></i> Game Edukasi: Tantangan 5 Level</h2>
+                            <div id="game-stats" style="font-weight: 700; color: var(--primary);">Level <span id="current-level">1</span> / 5</div>
+                        </div>
+
+                        <div id="game-area">
+                            <p style="color: var(--text-muted); margin-bottom: 20px;" id="game-question">Pertanyaan game akan muncul di sini...</p>
+                            <div id="game-options"></div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                                <div id="game-timer" style="font-weight: 700; color: var(--accent);">Waktu: <span id="timer-val">30</span>s</div>
+                                <button class="btn-primary" style="width: auto; padding: 10px 24px;" id="btn-next-game" onclick="nextGameLevel()" disabled>Lanjut</button>
+                            </div>
+                        </div>
+
+                        <div id="game-over-screen" style="display: none; text-align: center; padding: 40px;">
+                            <i class="fa-solid fa-trophy" style="font-size: 4rem; color: var(--accent); margin-bottom: 20px;"></i>
+                            <h3 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 10px;">Luar Biasa!</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 20px;">Anda telah menyelesaikan seluruh 5 level game edukasi dengan sukses.</p>
+                            <button class="btn-primary" style="width: auto; padding: 12px 28px;" onclick="restartGame()">Main Lagi</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. LATIHAN -->
+                <section id="view-latihan" class="view-section">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="font-size: 1.5rem; font-weight: 800;"><i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Latihan Soal (10 Soal)</h2>
+                            <div id="latihan-counter" style="font-weight: 700; color: var(--text-muted);">Soal 1 dari 10</div>
+                        </div>
+                        <div id="latihan-container">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. EVALUASI -->
+                <section id="view-evaluasi" class="view-section">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="font-size: 1.5rem; font-weight: 800;"><i class="fa-solid fa-clipboard-check" style="color: var(--primary);"></i> Evaluasi Akhir (10 Soal)</h2>
+                            <div id="eval-counter" style="font-weight: 700; color: var(--text-muted);">Soal 1 dari 10</div>
+                        </div>
+                        <div id="eval-container">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. RINGKASAN -->
+                <section id="view-ringkasan" class="view-section">
+                    <div class="card">
+                        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 20px;"><i class="fa-solid fa-bookmark" style="color: var(--primary);"></i> Ringkasan Materi</h2>
+                        <div style="line-height: 1.8; color: var(--text-main); display: flex; flex-direction: column; gap: 16px;">
+                            <p>1. Organisasi Islam sebelum kemerdekaan lahir sebagai respons terhadap penjajahan, keterbelakangan pendidikan, dan kristenisasi, sekaligus sebagai wadah kebangkitan nasional.</p>
+                            <p>2. Sarekat Islam (SI) memelopori kesadaran ekonomi dan pergerakan massa rakyat jelata; Muhammadiyah fokus pada pemurnian akidah dan modernisasi amal usaha pendidikan serta kesehatan; Nahdlatul Ulama (NU) menjaga tradisi Ahlussunnah wal Jama'ah dan mengokohkan nasionalisme keagamaan.</p>
+                            <p>3. Kontribusi nyata organisasi Islam mencakup pencerdasan bangsa, pembentukan karakter pemuda, diplomasi kemerdekaan, hingga perumusan dasar negara Republik Indonesia.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. REFERENSI -->
+                <section id="view-referensi" class="view-section">
+                    <div class="card">
+                        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 20px;"><i class="fa-solid fa-link" style="color: var(--primary);"></i> Daftar Referensi</h2>
+                        <ul style="padding-left: 20px; display: flex; flex-direction: column; gap: 12px; color: var(--text-muted);">
+                            <li>Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi Republik Indonesia. (2022). <em>Buku Panduan Guru & Siswa Pendidikan Agama Islam dan Budi Pekerti Kelas XII Kurikulum Merdeka</em>. Jakarta: Pusat Kurikulum dan Perbukuan.</li>
+                            <li>Noer, Deliar. (1982). <em>Gerakan Modern Islam di Indonesia 1900-1942</em>. Jakarta: LP3ES.</li>
+                            <li>Azyumardi Azra. (2002). <em>Islam Nusantara: Jaringan Global dan Lokal</em>. Bandung: Mizan.</li>
+                            <li>Ricklefs, M.C. (2008). <em>Sejarah Indonesia Modern 1200–2008</em>. Jakarta: Serambi.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- 9. PROFIL PENYUSUN -->
+                <section id="view-profil" class="view-section">
+                    <div class="card" style="text-align: center; padding: 40px;">
+                        <div style="width: 100px; height: 100px; background: var(--primary-light); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 20px auto;">
+                            <i class="fa-solid fa-users-gear"></i>
+                        </div>
+                        <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 10px;">MGMP PAI SMA/SMK Kabupaten Lumajang</h2>
+                        <p style="color: var(--primary); font-weight: 600; margin-bottom: 15px;">Lumajang - Jawa Timur</p>
+                        <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto; line-height: 1.6;">Tim Pengembang Media Pembelajaran Interaktif Profesional PAI dan Budi Pekerti Berbasis Kurikulum Merdeka. Berkomitmen menghadirkan inovasi digital dalam pendidikan Islam.</p>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- FOOTER -->
+            <footer>
+                <p>&copy; 2026 MGMP PAI SMA/SMK Kabupaten Lumajang | Media Pembelajaran Interaktif PAI Kelas XII</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- SCROLL TO TOP -->
+    <button id="scroll-top" onclick="scrollToTop()"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* --- CONSTANTS & CONFIG --- */
+        const SECRET_PIN = "123456";
+        const AUDIO_CLICK = document.getElementById('audio-click');
+        const AUDIO_CORRECT = document.getElementById('audio-correct');
+        const AUDIO_WRONG = document.getElementById('audio-wrong');
+
+        let currentUser = { nama: "", sekolah: "" };
+        let progressData = { materi: false, game: false, latihan: false, evaluasi: false, evalScore: null };
+
+        /* --- SOUND HELPER --- */
+        function playSound(type) {
+            try {
+                if (type === 'click') AUDIO_CLICK.cloneNode(true).play();
+                if (type === 'correct') AUDIO_CORRECT.cloneNode(true).play();
+                if (type === 'wrong') AUDIO_WRONG.cloneNode(true).play();
+            } catch(e) { console.log("Audio play error", e); }
+        }
+
+        /* --- TOAST NOTIFICATION --- */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        /* --- AUTHENTICATION --- */
+        function handleLogin(e) {
+            e.preventDefault();
+            const nama = document.getElementById('input-nama').value.trim();
+            const sekolah = document.getElementById('input-sekolah').value.trim();
+            const pin = document.getElementById('input-pin').value.trim();
+
+            if (pin !== SECRET_PIN) {
+                showToast("PIN Keamanan Salah! Gunakan PIN: 123456", "error");
+                playSound('wrong');
+                return;
+            }
+
+            currentUser = { nama, sekolah };
+            localStorage.setItem('pai_user', JSON.stringify(currentUser));
+            
+            document.getElementById('display-nama').innerText = nama;
+            document.getElementById('welcome-name').innerText = nama;
+            
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-container').style.display = 'block';
+            
+            playSound('correct');
+            showToast("Login Berhasil! Selamat Belajar.");
+            loadUserData();
+        }
+
+        function handleLogout() {
+            playSound('click');
+            localStorage.removeItem('pai_user');
+            location.reload();
+        }
+
+        /* --- THEME TOGGLE --- */
+        function toggleTheme() {
+            playSound('click');
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('pai_theme', 'dark');
+            } else {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('pai_theme', 'light');
+            }
+        }
+
+        /* --- SIDEBAR TOGGLE (MOBILE) --- */
+        function toggleSidebar() {
+            playSound('click');
+            document.getElementById('sidebar').classList.toggle('mobile-open');
+        }
+
+        /* --- VIEW SWITCHER --- */
+        function switchView(viewId) {
+            playSound('click');
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            
+            document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+            event && event.currentTarget && event.currentTarget.classList.add('active');
+            
+            // Update breadcrumb
+            const titles = {
+                'beranda': 'Beranda', 'petunjuk': 'Petunjuk', 'materi': 'Materi Interaktif',
+                'game': 'Game Edukasi', 'latihan': 'Latihan Soal', 'evaluasi': 'Evaluasi Akhir',
+                'ringkasan': 'Ringkasan', 'referensi': 'Referensi', 'profil': 'Profil Penyusun'
+            };
+            document.getElementById('current-breadcrumb').innerText = titles[viewId] || viewId;
+            
+            // Close mobile sidebar if open
+            document.getElementById('sidebar').classList.remove('mobile-open');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* --- PROGRESS & LOCAL STORAGE --- */
+        function updateProgress() {
+            let completedCount = 0;
+            if (progressData.materi) completedCount++;
+            if (progressData.game) completedCount++;
+            if (progressData.latihan) completedCount++;
+            if (progressData.evaluasi) completedCount++;
+
+            const percentage = Math.round((completedCount / 4) * 100);
+            document.getElementById('progress-text').innerText = `${percentage}% Selesai`;
+            document.getElementById('main-progress-bar').style.width = `${percentage}%`;
+            
+            if (progressData.evalScore !== null) {
+                document.getElementById('eval-score-display').innerText = `Skor: ${progressData.evalScore} / 100`;
+            }
+
+            localStorage.setItem('pai_progress', JSON.stringify(progressData));
+        }
+
+        function loadUserData() {
+            const savedUser = localStorage.getItem('pai_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                document.getElementById('display-nama').innerText = currentUser.nama;
+                document.getElementById('welcome-name').innerText = currentUser.nama;
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app-container').style.display = 'block';
+            }
+
+            const savedProgress = localStorage.getItem('pai_progress');
+            if (savedProgress) {
+                progressData = JSON.parse(savedProgress);
+                updateProgress();
+            }
+
+            const savedTheme = localStorage.getItem('pai_theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+        }
+
+        function completeMateri() {
+            playSound('correct');
+            progressData.materi = true;
+            updateProgress();
+            showToast("Materi selesai dipelajari!");
+            switchView('game');
+        }
+
+        /* --- GAME LOGIC (5 LEVELS) --- */
+        const gameQuestions = [
+            { q: "Organisasi Sarekat Islam (SI) yang berdiri sebelum kemerdekaan awalnya bernama...", options: ["Sarekat Dagang Islam (SDI)", "Budi Utomo", "Muhammadiyah", "Nahdlatul Ulama"], correct: 0 },
+            { q: "Siapakah pendiri organisasi Muhammadiyah di Yogyakarta pada tahun 1912?", options: ["K.H. Hasyim Asy'ari", "K.H. Ahmad Dahlan", "H. Samanhudi", "H.O.S. Tjokroaminoto"], correct: 1 },
+            { q: "Kapan Nahdlatul Ulama (NU) didirikan di Surabaya?", options: ["20 Mei 1908", "28 Oktober 1928", "31 Januari 1926", "18 November 1912"], correct: 2 },
+            { q: "Apa fokus utama gerakan Muhammadiyah sejak awal berdiri?", options: ["Politik praktis kenegaraan", "Pendidikan modern, sosial, dan pemurnian akidah", "Milisi perlawanan bersenjata", "Perdagangan lintas internasional"], correct: 1 },
+            { q: "Nilai utama yang diperjuangkan organisasi Islam pra-kemerdekaan adalah...", options: ["Ukhuwah, nasionalisme, dan pencerdasan umat", "Perpecahan golongan", "Monopoli perdagangan kolonial", "Sekularisasi total"], correct: 0 }
+        ];
+
+        let currentGameLevel = 1;
+        let gameTimerInterval;
+        let timeLeft = 30;
+
+        function initGame() {
+            currentGameLevel = 1;
+            loadGameLevel();
+        }
+
+        function loadGameLevel() {
+            if (currentGameLevel > 5) {
+                document.getElementById('game-area').style.display = 'none';
+                document.getElementById('game-over-screen').style.display = 'block';
+                progressData.game = true;
+                updateProgress();
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                return;
+            }
+
+            document.getElementById('current-level').innerText = currentGameLevel;
+            const qData = gameQuestions[currentGameLevel - 1];
+            document.getElementById('game-question').innerText = `Level ${currentGameLevel}: ${qData.q}`;
+            
+            const optionsContainer = document.getElementById('game-options');
+            optionsContainer.innerHTML = '';
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.innerText = opt;
+                btn.onclick = () => checkGameAnswer(idx, qData.correct, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('btn-next-game').disabled = true;
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(gameTimerInterval);
+            timeLeft = 30;
+            document.getElementById('timer-val').innerText = timeLeft;
+            gameTimerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-val').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(gameTimerInterval);
+                    showToast("Waktu habis!", "error");
+                    playSound('wrong');
+                    document.getElementById('btn-next-game').disabled = false;
+                }
+            }, 1000);
+        }
+
+        function checkGameAnswer(selected, correct, btnElement) {
+            clearInterval(gameTimerInterval);
+            const buttons = document.querySelectorAll('#game-options .quiz-option');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                btnElement.classList.add('correct');
+                playSound('correct');
+                showToast("Jawaban Benar!");
+            } else {
+                btnElement.classList.add('incorrect');
+                buttons[correct].classList.add('correct');
+                playSound('wrong');
+                showToast("Jawaban Kurang Tepat!", "error");
+            }
+            document.getElementById('btn-next-game').disabled = false;
+        }
+
+        function nextGameLevel() {
+            playSound('click');
+            currentGameLevel++;
+            loadGameLevel();
+        }
+
+        /* --- LATIHAN SOAL (10 SOAL) --- */
+        const latihanData = [
+            { q: "Organisasi Islam tertua di Indonesia yang bergerak di bidang perniagaan dan keagamaan adalah...", options: ["Sarekat Dagang Islam", "Muhammadiyah", "Nahdlatul Ulama", "Persis"], correct: 0 },
+            { q: "Tokoh sentral Sarekat Islam yang terkenal dengan pidato anti-kolonialismenya adalah...", options: ["K.H. Ahmad Dahlan", "H.O.S. Tjokroaminoto", "Douwes Dekker", "Ki Hajar Dewantara"], correct: 1 },
+            { q: "Pendiri Muhammadiyah, K.H. Ahmad Dahlan, memiliki nama kecil yaitu...", options: ["Muhammad Darwis", "Muhammad Hasyim", "Abdul Kahar", "Samanhudi"], correct: 0 },
+            { q: "Nahdlatul Ulama didirikan atas prakarsa ulama besar pesantren, di antaranya...", options: ["K.H. Hasyim Asy'ari", "Buya Hamka", "H. Agus Salim", "Wahid Hasyim"], correct: 0 },
+            { q: "Tujuan utama berdirinya organisasi Islam masa pergerakan nasional adalah...", options: ["Mencari keuntungan pribadi", "Memperjuangkan kemerdekaan dan mencerdaskan bangsa", "Mendukung penuh kebijakan kolonial", "Mendirikan kerajaan baru"], correct: 1 },
+            { q: "Organisasi Jamiat Khair didirikan pada tahun 1905 oleh...", options: ["Masyarakat keturunan Arab di Indonesia", "Kaum pedagang pribumi Solo", "Para santri Jawa Timur", "Cendekiawan Betawi"], correct: 0 },
+            { q: "Peran utama pesantren dalam jaringan ulama nusantara sebelum kemerdekaan adalah...", options: ["Pusat pengkaderan ulama dan perlawanan kultural", "Tempat pelatihan militer", "Kantor administrasi kolonial", "Pusat perdagangan bebas"], correct: 0 },
+            { q: "Sikap organisasi Islam terhadap penjajah kolonial Belanda umumnya adalah...", options: ["Bekerja sama tanpa syarat", "Kooperatif kritis maupun non-kooperatif", "Acuh tak acuh", "Mendukung penindasan"], correct: 1 },
+            { q: "Resolusi Jihad yang dicetuskan NU pada Oktober 1945 dimotori oleh...", options: ["K.H. Hasyim Asy'ari", "K.H. Wahab Hasbullah", "K.H. Bisri Syansuri", "Bung Tomo"], correct: 0 },
+            { q: "Kontribusi organisasi Islam dalam merumuskan dasar negara terlihat dari peran tokohnya di...", options: ["BPUPK / Panitia Sembilan", "Volksraad", "Dewan Hindia", "Konferensi Meja Bundar"], correct: 0 }
+        ];
+
+        function renderLatihan() {
+            const container = document.getElementById('latihan-container');
+            container.innerHTML = '';
+            latihanData.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.style.marginBottom = "30px";
+                div.innerHTML = `
+                    <p style="font-weight: 700; margin-bottom: 12px; color: var(--text-main);">Soal ${index + 1}: ${item.q}</p>
+                    <div id="lat-opts-${index}">
+                        ${item.options.map((opt, oIdx) => `
+                            <button class="quiz-option" onclick="checkLatihan(${index}, ${oIdx}, ${item.correct}, this)">${opt}</button>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkLatihan(qIdx, selected, correct, btn) {
+            playSound('click');
+            const parent = document.getElementById(`lat-opts-${qIdx}`);
+            const buttons = parent.querySelectorAll('.quiz-option');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                playSound('correct');
+                showToast("Benar!");
+            } else {
+                btn.classList.add('incorrect');
+                buttons[correct].classList.add('correct');
+                playSound('wrong');
+                showToast("Kurang tepat!", "error");
+            }
+            
+            // Mark latihan progress if finished all
+            progressData.latihan = true;
+            updateProgress();
+        }
+
+        /* --- EVALUASI AKHIR (10 SOAL) --- */
+        const evaluasiData = [
+            { q: "Faktor internal pemicu lahirnya kebangkitan organisasi Islam di Indonesia adalah...", options: ["Kemenangan Jepang atas Rusia", "Tumbuhnya kesadaran beragama dan kaum terpelajar pribumi", "Kebijakan politik pintu terbuka", "Sistem tanam paksa kolonial"], correct: 1 },
+            { q: "Sarekat Islam di bawah H.O.S. Tjokroaminoto berkembang pesat menjadi organisasi massa karena...", options: ["Membela kepentingan rakyat kecil secara luas", "Didanai langsung oleh pemerintah kolonial", "Bersifat eksklusif bangsawan", "Menolak aktivitas politik"], correct: 0 },
+            { q: "Muhammadiyah dikenal sebagai gerakan Islam yang bercorak...", options: ["Tradisional konservatif", "Modernis tajdid", "Radikal ekstrem", "Sekuler liberal"], correct: 1 },
+            { q: "Basis utama pendirian Nahdlatul Ulama (NU) berpijak pada tradisi...", options: ["Pesantren dan paham Ahlussunnah wal Jama'ah", "Kapitalisme barat", "Sosialisme ilmiah", "Nasionalisme sekuler"], correct: 0 },
+            { q: "Organisasi Islam pra-kemerdekaan memiliki peran penting dalam bidang pendidikan melalui...", options: ["Pendirian sekolah, madrasah, dan asrama", "Penghapusan seluruh sistem sekolah umum", "Pendidikan militer wajib", "Pengajaran bahasa asing saja"], correct: 0 },
+            { q: "Tokoh pembaharu Islam yang gencar mengkritik kejumudan berpikir di awal abad ke-20 antara lain...", options: ["K.H. Ahmad Dahlan & K.H. Hasyim Asy'ari", "K.H. Zainul Arifin", "Ki Hadjar Dewantara", "Douwes Dekker"], correct: 0 },
+            { q: "Bentuk ukhuwah yang ditunjukkan para ulama masa pergerakan nasional adalah...", options: ["Saling mengkafirkan antar golongan", "Kerjasama strategis dalam wadah MIAI (Majelis Islam A'la Indonesia)", "Menutup diri dari organisasi lain", "Bersaing memperebutkan kekuasaan kolonial"], correct: 1 },
+            { q: "Apa makna penting 'Hubbul Wathan Minal Iman' yang digaungkan kaum santri?", options: ["Cinta tanah air adalah bagian dari iman", "Tanah air lebih tinggi dari agama", "Nasionalisme bertentangan dengan Islam", "Agama tidak peduli negara"], correct: 0 },
+            { q: "Peran organisasi Islam dalam sidang BPUPK tercermin melalui kontribusi gagasan tentang...", options: ["Dasar negara dan bentuk konstitusi merdeka", "Sistem ekonomi merkantilisme", "Pembagian wilayah militer", "Hubungan luar negeri"], correct: 0 },
+            { q: "Pelajaran utama dari peran organisasi Islam sebelum kemerdekaan bagi generasi muda masa kini adalah...", options: ["Pentingnya persatuan, ilmu pengetahuan, dan semangat pengabdian", "Perjuangan fisik tanpa strategi", "Mengabaikan sejarah masa lalu", "Individualisme dalam berorganisasi"], correct: 0 }
+        ];
+
+        function renderEvaluasi() {
+            const container = document.getElementById('eval-container');
+            container.innerHTML = '';
+            evaluasiData.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.style.marginBottom = "30px";
+                div.innerHTML = `
+                    <p style="font-weight: 700; margin-bottom: 12px; color: var(--text-main);">Soal ${index + 1}: ${item.q}</p>
+                    <div id="eval-opts-${index}">
+                        ${item.options.map((opt, oIdx) => `
+                            <button class="quiz-option eval-opt-${index}" data-q="${index}" data-opt="${oIdx}" onclick="selectEvalAnswer(${index}, ${oIdx}, this)">${opt}</button>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'btn-primary';
+            submitBtn.style.marginTop = "20px";
+            submitBtn.innerText = "Selesai & Nilai Evaluasi";
+            submitBtn.onclick = submitEvaluasi;
+            container.appendChild(submitBtn);
+        }
+
+        let userEvalAnswers = {};
+        function selectEvalAnswer(qIdx, optIdx, btn) {
+            playSound('click');
+            const parent = document.getElementById(`eval-opts-${qIdx}`);
+            parent.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            userEvalAnswers[qIdx] = optIdx;
+        }
+
+        function submitEvaluasi() {
+            playSound('click');
+            let score = 0;
+            evaluasiData.forEach((item, index) => {
+                if (userEvalAnswers[index] === item.correct) {
+                    score += 10;
+                }
+            });
+
+            progressData.evaluasi = true;
+            progressData.evalScore = score;
+            updateProgress();
+
+            playSound(score >= 70 ? 'correct' : 'wrong');
+            showToast(`Evaluasi Selesai! Skor Anda: ${score}/100`);
+            if (score >= 80) confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+
+            // Lock options & show results
+            evaluasiData.forEach((item, index) => {
+                const parent = document.getElementById(`eval-opts-${index}`);
+                const buttons = parent.querySelectorAll('.quiz-option');
+                buttons.forEach((b, oIdx) => {
+                    b.disabled = true;
+                    if (oIdx === item.correct) b.classList.add('correct');
+                    else if (userEvalAnswers[index] === oIdx) b.classList.add('incorrect');
+                });
+            });
+
+            document.getElementById('eval-score-display').innerText = `Skor: ${score} / 100`;
+        }
+
+        /* --- SCROLL TO TOP --- */
+        window.onscroll = function() {
+            const btn = document.getElementById('scroll-top');
+            if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+                btn.classList.add('show');
+            } else {
+                btn.classList.remove('show');
+            }
+        };
+
+        function scrollToTop() {
+            playSound('click');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* --- INITIALIZATION --- */
+        window.onload = function() {
+            loadUserData();
+            initGame();
+            renderLatihan();
+            renderEvaluasi();
+        };
+    </script>
+</body>
+</html>
